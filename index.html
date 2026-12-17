@@ -10,24 +10,24 @@
     background: #f5f7fb;
     overflow: hidden;
    }
-
    .marta-box {
     position: fixed;
     top: 45%;
-    left: 8px;
-    padding: 6px 16px;
-    border: 1px solid #b0004b;
+    left: 45%;
+    padding: 6px 14px;
+    border: 1.5px solid #b0004b;
     border-radius: 6px;
     background: #fff;
     color: #b0004b;
     font-family: 'Georgia', serif;
     font-style: italic;
     font-weight: bold;
-    font-size: 24px;
+    font-size: 22px;
     letter-spacing: 1px;
     cursor: pointer;
     user-select: none;
     will-change: transform;
+    white-space: nowrap;
    }
   </style>
  </head>
@@ -41,27 +41,44 @@
   <script>{ console.clear();
 
 let start = null;
-let maxX = 0;
 
 function step(timestamp) {
  if (!start) start = timestamp;
  const progress = timestamp - start;
- const duration = 2500;
+ const duration = 3000;
+ const radius = 110;
 
- const p = Math.min(progress / duration, 1);
-
- const ease = 0.5 - 0.5 * Math.cos(p * Math.PI);
- const x = ease * maxX;
- const y = Math.sin(progress / 180) * 10;
+ const angle = (Math.min(progress / duration, 1)) * Math.PI * 2;
+ const x = Math.cos(angle - Math.PI / 2) * radius;
+ const y = Math.sin(angle - Math.PI / 2) * radius;
 
  window.martaEl.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
 
  if (progress < duration) requestAnimationFrame(step);
 }
 
+function applyStyle(el) {
+ el.style.background = '#ffffff';
+ el.style.color = '#b0004b';
+ el.style.border = '1.5px solid #b0004b';
+ el.style.borderRadius = '6px';
+ el.style.padding = '6px 14px';
+ el.style.width = 'fit-content';
+ el.style.height = 'auto';
+ el.style.minWidth = '0';
+ el.style.fontFamily = "'Georgia', serif";
+ el.style.fontStyle = 'italic';
+ el.style.fontWeight = 'bold';
+ el.style.fontSize = '12px';
+ el.style.letterSpacing = '1px';
+ el.style.whiteSpace = 'nowrap';
+ el.style.userSelect = 'none';
+ el.style.willChange = 'transform';
+}
+
 function run(el) {
+ applyStyle(el);
  window.martaEl = el;
- maxX = window.innerWidth - el.offsetWidth - 16;
  start = null;
  el.style.transform = 'translate(0px, 0px)';
  requestAnimationFrame(step);
@@ -73,8 +90,9 @@ if (typeof Clicker === 'function') {
  box.remove();
  new Clicker(async ({ target: el }) => {
   run(el);
- }, 'Марта', 'zoom:200%;');
+ }, 'Марта', 'zoom:100%;');
 } else {
+ run(box);
  box.addEventListener('click', () => run(box));
 }
 
