@@ -1,44 +1,78 @@
 <!DOCTYPE html>
 <html>
  <head>
-  <title>requestAnimationFrame</title><meta charset="utf-8"><link rel="stylesheet" href="/css/board2">
+  <title>requestAnimationFrame</title>
+  <meta charset="utf-8">
   <style>
-   .marta {
+   body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f5f7fb;
+   }
+   .marta-box {
+    display: inline-block;
+    padding: 20px 45px;
+    border: 2px solid #222;
+    border-radius: 8px;
     font-family: 'Playfair Display', 'Georgia', serif;
     font-style: italic;
     font-weight: bold;
+    font-size: 32px;
     letter-spacing: 2px;
     background: linear-gradient(45deg, #6a11cb, #2575fc, #ff6a88);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
+    cursor: pointer;
+    user-select: none;
+    will-change: transform;
    }
   </style>
  </head>
  <body>
-    <script src="/j/out"></script>
-    <script src="/j/dblttl"></script>
-    <script src="/j/clicker"></script>
+    <script src="https://kodaktor.ru/j/out"></script>
+    <script src="https://kodaktor.ru/j/dblttl"></script>
+    <script src="https://kodaktor.ru/j/clicker"></script>
+
+    <div id="marta" class="marta-box">Марта</div>
+
     <script>{ console.clear();
 
-new Clicker(async ({ target: el }) => {
+let start = null;
 
- el.classList.add('marta');
- let start = null;
+function step(timestamp) {
+ if (!start) start = timestamp;
+ const progress = timestamp - start;
+ const x = Math.sin(progress / 120) * 60;
+ const y = Math.cos(progress / 150) * 35;
+ const r = Math.sin(progress / 200) * 12;
+ const t = 'translate(' + x + 'px, ' + y + 'px) rotate(' + r + 'deg)';
+ window.martaEl.style.transform = t;
+ if (progress < 2000) requestAnimationFrame(step);
+}
 
- function step(timestamp) {
-  if (!start) start = timestamp;
-  const progress = timestamp - start;
-  const x = Math.sin(progress / 120) * 50;
-  const y = Math.cos(progress / 150) * 30;
-  const r = Math.sin(progress / 200) * 10;
-  const t = 'translate(' + x + 'px, ' + y + 'px) rotate(' + r + 'deg)';
-  el.style.transform = t;
-  if (progress < 2000) requestAnimationFrame(step);
- }
-
+function runAnimation(el) {
+ window.martaEl = el;
+ el.classList.add('marta-box');
+ start = null;
+ el.style.transform = 'none';
  requestAnimationFrame(step);
+}
 
-}, caption='Марта', 'zoom:200%;');
+const fallback = document.getElementById('marta');
+
+if (typeof Clicker === 'function') {
+ fallback.remove();
+ new Clicker(async ({ target: el }) => {
+  runAnimation(el);
+ }, 'Марта', 'zoom:200%;');
+} else {
+ fallback.addEventListener('click', () => {
+  runAnimation(fallback);
+ });
+}
 
     }</script>
  </body>
