@@ -12,34 +12,6 @@
     overflow: hidden;
     background: #f5f7fb;
    }
-   /* ВИЗУАЛЬНАЯ ЧАСТЬ: маленькая рамка и тёмно-розовый текст */
-   .marta-box {
-    position: fixed !important;
-    left: 0 !important;
-    top: 0 !important;
-    margin: 0 !important;
-    padding: 4px 12px !important;
-    width: fit-content !important;
-    height: auto !important;
-    min-width: 0 !important;
-    min-height: 0 !important;
-    border: 1.5px solid #b0004b !important;
-    border-radius: 5px !important;
-    background: #ffffff !important;
-    color: #b0004b !important;
-    -webkit-text-fill-color: #b0004b !important;
-    font-family: Georgia, serif !important;
-    font-style: italic !important;
-    font-weight: bold !important;
-    font-size: 20px !important;
-    line-height: 1.2 !important;
-    letter-spacing: 1px !important;
-    white-space: nowrap !important;
-    box-shadow: none !important;
-    cursor: pointer !important;
-    user-select: none !important;
-    will-change: transform !important;
-   }
   </style>
  </head>
  <body>
@@ -47,29 +19,23 @@
   <script src="https://kodaktor.ru/j/dblttl"></script>
   <script src="https://kodaktor.ru/j/clicker"></script>
 
-  <div id="marta" class="marta-box">Марта</div>
+  <div id="marta-fallback" style="position:fixed; left:0; top:0; padding:4px 12px; border:1.5px solid #b0004b; border-radius:4px; background:#fff; color:#b0004b; font-family:Georgia,serif; font-style:italic; font-weight:bold; font-size:20px; cursor:pointer; user-select:none;">Марта</div>
 
   <script>{ console.clear();
 
-let start = null;
-let boxEl = null;
-let maxX = 0;
-let maxY = 0;
-
-function applyMartaStyle(el) {
+function styleMarta(el) {
  el.textContent = 'Марта';
- el.className = 'marta-box';
  el.style.setProperty('position', 'fixed', 'important');
  el.style.setProperty('left', '0', 'important');
  el.style.setProperty('top', '0', 'important');
  el.style.setProperty('margin', '0', 'important');
  el.style.setProperty('padding', '4px 12px', 'important');
- el.style.setProperty('width', 'fit-content', 'important');
+ el.style.setProperty('width', 'auto', 'important');
  el.style.setProperty('height', 'auto', 'important');
  el.style.setProperty('min-width', '0', 'important');
  el.style.setProperty('min-height', '0', 'important');
  el.style.setProperty('border', '1.5px solid #b0004b', 'important');
- el.style.setProperty('border-radius', '5px', 'important');
+ el.style.setProperty('border-radius', '4px', 'important');
  el.style.setProperty('background', '#ffffff', 'important');
  el.style.setProperty('background-color', '#ffffff', 'important');
  el.style.setProperty('color', '#b0004b', 'important');
@@ -83,42 +49,47 @@ function applyMartaStyle(el) {
  el.style.setProperty('white-space', 'nowrap', 'important');
  el.style.setProperty('box-shadow', 'none', 'important');
  el.style.setProperty('display', 'inline-block', 'important');
+ el.style.setProperty('box-sizing', 'content-box', 'important');
 }
 
-function step(timestamp) {
- if (!start) start = timestamp;
- const progress = timestamp - start;
+function animateMarta(el) {
+ styleMarta(el);
 
- // Полный круг по периметру/эллипсу от левого края до правого и от верхнего до нижнего
- const angle = (progress / 4000) * Math.PI * 2;
- const x = (maxX / 2) + Math.cos(angle) * (maxX / 2);
- const y = (maxY / 2) + Math.sin(angle) * (maxY / 2);
+ const maxX = Math.max(0, window.innerWidth - el.offsetWidth);
+ const maxY = Math.max(0, window.innerHeight - el.offsetHeight);
 
- boxEl.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+ let start = null;
+
+ function step(timestamp) {
+  if (!start) start = timestamp;
+  const progress = timestamp - start;
+  const duration = 3500;
+  const p = Math.min(progress / duration, 1);
+
+  const easeY = 0.5 - 0.5 * Math.cos(p * Math.PI);
+  const easeX = Math.pow(p, 2);
+
+  const x = maxX * easeX;
+  const y = maxY * (1 - easeY);
+
+  el.style.transform = 'translate(' + x + 'px, ' + y + 'px)';
+
+  if (progress < duration) requestAnimationFrame(step);
+ }
+
+ el.style.transform = 'translate(0px, ' + maxY + 'px)';
  requestAnimationFrame(step);
 }
 
-function run(el) {
- boxEl = el;
- applyMartaStyle(boxEl);
-
- maxX = Math.max(0, window.innerWidth - boxEl.offsetWidth);
- maxY = Math.max(0, window.innerHeight - boxEl.offsetHeight);
-
- start = null;
- requestAnimationFrame(step);
-}
-
-const fallback = document.getElementById('marta');
+const fallbackEl = document.getElementById('marta-fallback');
 
 if (typeof Clicker === 'function') {
- fallback.remove();
+ fallbackEl.remove();
  new Clicker(async ({ target: el }) => {
-  run(el);
+  animateMarta(el);
  }, 'Марта', 'zoom:100%;');
 } else {
- run(fallback);
- fallback.addEventListener('click', () => run(fallback));
+ fallbackEl.addEventListener('click', () => animateMarta(fallbackEl));
 }
 
   }</script>
