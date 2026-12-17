@@ -1,49 +1,45 @@
 <!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Анимация Марта</title>
-    <style>
-        body {
-            margin: 0;
-            height: 100vh;
-            font-family: sans-serif;
-        }
+<html>
+ <head>
+  <title>requestAnimationFrame</title><meta charset="utf-8"><link rel="stylesheet" href="/css/board2">
+  <style>
+   .marta {
+    font-family: 'Playfair Display', 'Georgia', serif;
+    font-style: italic;
+    font-weight: bold;
+    letter-spacing: 2px;
+    background: linear-gradient(45deg, #6a11cb, #2575fc, #ff6a88);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+   }
+  </style>
+ </head>
+ <body>
+    <script src="/j/out"></script>
+    <script src="/j/dblttl"></script>
+    <script src="/j/clicker"></script>
+    <script>{ console.clear();
 
-        .marta-frame {
-            position: fixed;
-            top: calc(100vh - 80px);
-            left: 40px;
+new Clicker(async ({ target: el }) => {
 
-            border: 2px solid #222;
-            padding: 10px 20px;
-            background: #fff;
-            font-size: 20px;
+ el.classList.add('marta');
+ let start = null;
 
-            transition: top 1.2s ease-in-out, left 1.2s ease-in-out;
-        }
+ function step(timestamp) {
+  if (!start) start = timestamp;
+  const progress = timestamp - start;
+  const x = Math.sin(progress / 120) * 50;
+  const y = Math.cos(progress / 150) * 30;
+  const r = Math.sin(progress / 200) * 10;
+  const t = 'translate(' + x + 'px, ' + y + 'px) rotate(' + r + 'deg)';
+  el.style.transform = t;
+  if (progress < 2000) requestAnimationFrame(step);
+ }
 
-        .marta-frame.to-corner {
-            top: 20px;
-            left: calc(100vw - 120px);
-        }
-    </style>
-</head>
-<body>
+ requestAnimationFrame(step);
 
-    <div id="marta" class="marta-frame">Марта</div>
+}, caption='Марта', 'zoom:200%;');
 
-    <button id="startBtn" style="margin: 20px;">Запустить</button>
-
-    <script>
-
-        const marta = document.getElementById('marta');
-        const startBtn = document.getElementById('startBtn');
-
-        startBtn.addEventListener('click', () => {
-            marta.classList.add('to-corner');
-        });
-    </script>
-
-</body>
+    }</script>
+ </body>
 </html>
