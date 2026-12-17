@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Анимация Марта</title>
+    <style>
+        body {
+            margin: 0;
+            height: 100vh;
+            font-family: sans-serif;
+        }
+
+        .marta-frame {
+            position: fixed;
+            top: calc(100vh - 80px);
+            left: 40px;
+
+            border: 2px solid #222;
+            padding: 10px 20px;
+            background: #fff;
+            font-size: 20px;
+
+            transition: top 1.2s ease-in-out, left 1.2s ease-in-out;
+        }
+
+        .marta-frame.to-corner {
+            top: 20px;
+            left: calc(100vw - 120px);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="marta" class="marta-frame">Марта</div>
+
+    <button id="startBtn" style="margin: 20px;">Запустить</button>
+
+    <script>
+
+        const marta = document.getElementById('marta');
+        const startBtn = document.getElementById('startBtn');
+
+        startBtn.addEventListener('click', () => {
+            marta.classList.add('to-corner');
+        });
+    </script>
+
+</body>
+</html>
